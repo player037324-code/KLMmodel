@@ -24,6 +24,9 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .brand img { display: block; }
 .brand b { font-size: 20px; letter-spacing: .02em; }
 .brand span { color: var(--mute); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.x { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); color: inherit; text-decoration: none; font: 12px/1 var(--mono); }
+.x:hover { border-color: var(--ink); }
 .ca { display: flex; align-items: center; gap: 8px; max-width: 50vw; padding: 6px 10px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); font: 12px/1 var(--mono); }
 .ca code { font: inherit; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ca em { font-style: normal; text-decoration: underline; }
@@ -109,7 +112,8 @@ footer p + p { margin-top: 8px; }
 #note { color: var(--ink); }
 
 @media (max-width: 720px) {
-  .brand span { display: none; }
+  .brand span, .x span { display: none; }
+  .x { padding: 10px; }
   .ticks { font-size: 11px; }
   .ticks li:nth-child(2), .ticks li:nth-child(4) { visibility: hidden; }
   .chip { width: 40px; height: 40px; margin-left: -20px; }
