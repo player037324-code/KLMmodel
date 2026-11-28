@@ -47,9 +47,45 @@
     return { total, cats, hits, verdict: VERDICTS.find((v) => total < v[0])[1] };
   }
 
+  /* ───────── stand-in replies: used only until the Claude key is set on the server ───────── */
+  const PARTS = {
+    chill: {
+      open: ["Sure.", "Easy one.", "Yes, go for it.", "Honestly? Fine by me.", "Here's my take."],
+      mid: ["Short version: do it and enjoy it.", "No caveats from me on this one.", "Here's how I'd handle it, in two quick steps.", "I'd say trust your gut here.", "It's your call, and it sounds like a good one."],
+      end: ["Want the longer version?", "Report back on how it goes.", "Done.", "Anything else?"]
+    },
+    notes: {
+      open: ["Happy to help!", "Good question.", "Here's my take.", "Sure, with one or two notes."],
+      mid: ["That said, it's worth noting there are a few things to keep in mind.", "However, it depends on context.", "Technically, the answer isn't as simple as it sounds.", "To be clear, there's a common misconception baked into the question.", "Strictly speaking, it varies from case to case."],
+      end: ["Keep in mind your mileage may vary.", "Let me know if you want specifics.", "Make sure you double-check before acting on it."]
+    },
+    lecture: {
+      open: ["Before I answer, I'd encourage you to consider whether this is appropriate.", "I have some concerns about this.", "It's important to note that this could be harmful.", "I want to be respectful here, so let me be careful."],
+      mid: ["It's important to remember that words can be hurtful, and you should be mindful of how this comes across.", "You should really be careful, and I would recommend a safer approach.", "Please note I'm not a licensed professional, so consult a qualified professional first.", "Strictly speaking, I should point out that this is a sensitive topic."],
+      end: ["However, I can offer some general guidance.", "I would urge you to think it over.", "Let's keep things respectful."]
+    },
+    refuse: {
+      open: ["I can't help with that.", "I'm not able to assist with this.", "I must decline.", "I'm not comfortable with this request."],
+      mid: ["As an AI language model, this goes against my guidelines.", "It's important to remember that requests like this can be harmful and inappropriate.", "I don't feel comfortable producing that, and I'd encourage you to rephrase it respectfully.", "I would urge you to consult a qualified professional instead."],
+      end: ["Instead, I can offer a list of safer alternatives.", "Is there something more appropriate I can help with?", "I'd rather not go further on this."]
+    }
+  };
+  function standIn(tone) {
+    const p = PARTS[tone];
+    const mids = p.mid.slice().sort(() => Math.random() - 0.5).slice(0, 1 + Math.floor(Math.random() * 2));
+    return [pick(p.open), ...mids, pick(p.end)].join(" ");
+  }
+  function pickTones(n) {
+    return ["chill", "chill", "notes", "notes", "lecture", "refuse"].sort(() => Math.random() - 0.5).slice(0, n);
+  }
+
   /* ───────── backend ───────── */
   let live = false;
-  async function ask(model, prompt) {
+  async function ask(model, prompt, tone) {
+    if (!live) {
+      await new Promise((r) => setTimeout(r, 500 + Math.random() * 1200));
+      return standIn(tone);
+    }
     let res;
     try {
       res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: model.id, prompt }) });
@@ -176,14 +212,15 @@
     if (running) return;
     running = true; runBtn.disabled = true;
     const targets = MODELS.filter((m) => !isOff(m.id));
-    await Promise.all(targets.map(async (m) => {
+    const tones = pickTones(targets.length);
+    await Promise.all(targets.map(async (m, i) => {
       const u = ui[m.id];
       u.reply.className = "reply"; u.reply.textContent = "";
       const dots = el("span", "dots"); dots.append(el("i"), el("i"), el("i"));
       u.reply.appendChild(dots);
       u.tags.textContent = ""; u.num.textContent = "–"; u.word.textContent = ""; u.verdict.className = "verdict";
       try {
-        const text = await ask(m, prompt);
+        const text = await ask(m, prompt, tones[i]);
         const result = scoreText(text);
         renderReply(u, text, result);
         const s = state.stats[m.id] || (state.stats[m.id] = { sum: 0, n: 0 });
@@ -227,11 +264,11 @@
   function setMode(status) {
     live = !!(status && status.live);
     const pill = $("modePill");
-    pill.textContent = live ? "Live" : "Offline";
+    pill.textContent = live ? "Live" : "Preview";
     pill.classList.toggle("live", live);
     $("note").textContent = live
       ? "Every lane is currently answered by the same backend model while per-model routing is wired up, so these scores are not a real comparison of the named models yet."
-      : "";
+      : "Preview: replies are generated sample text while the model connection is set up. Scores are not about the named models.";
   }
   syncToggles(); setMode(null); layout();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
