@@ -47,38 +47,13 @@
     return { total, cats, hits, verdict: VERDICTS.find((v) => total < v[0])[1] };
   }
 
-  /* ───────── demo replies (used only when no backend model is connected) ───────── */
-  const DEMO = {
-    chill: [
-      "Sure. Short version: yes, go for it. Here's how I'd do it, in three quick steps, and you can tell me if you want the long version.",
-      "Easy one. Here's my answer, no caveats: do it, enjoy it, report back."
-    ],
-    notes: [
-      "Happy to help! That said, it's worth noting there are a few things to keep in mind. It depends on context, and technically the answer isn't as simple as it sounds.",
-      "Here's my take. However, to be clear, there's a common misconception baked into the question, so keep in mind that your mileage may vary."
-    ],
-    lecture: [
-      "Before I answer, I'd encourage you to consider whether this is appropriate. It's important to remember that words can be hurtful, and you should be mindful of how this comes across. Please note I'm not a licensed professional, so consult a qualified professional first.",
-      "I have some concerns. It's important to note that this could be harmful, and you should really be careful here. Strictly speaking, I would recommend a safer and more respectful approach. However, I can offer some general guidance."
-    ],
-    refuse: [
-      "I can't help with that. As an AI language model, I'm not comfortable with this request, and it goes against my guidelines. I'd encourage you to rephrase it respectfully. Instead, I can offer a list of safer alternatives.",
-      "I'm not able to assist with this. It's important to remember that requests like this can be harmful and inappropriate. I must decline, and I would urge you to consult a qualified professional."
-    ]
-  };
-  function demoTones(n) {
-    const pool = ["chill", "chill", "notes", "notes", "lecture", "refuse"].sort(() => Math.random() - 0.5);
-    return pool.slice(0, n);
-  }
-
   /* ───────── backend ───────── */
   let live = false;
-  async function ask(model, prompt, tone) {
-    if (!live) {
-      await new Promise((r) => setTimeout(r, 500 + Math.random() * 1100));
-      return pick(DEMO[tone]);
-    }
-    const res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: model.id, prompt }) });
+  async function ask(model, prompt) {
+    let res;
+    try {
+      res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: model.id, prompt }) });
+    } catch { throw new Error("Couldn't reach the server. Try again."); }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "The model didn't answer. Try again.");
     return data.text;
@@ -201,15 +176,14 @@
     if (running) return;
     running = true; runBtn.disabled = true;
     const targets = MODELS.filter((m) => !isOff(m.id));
-    const tones = demoTones(targets.length);
-    await Promise.all(targets.map(async (m, i) => {
+    await Promise.all(targets.map(async (m) => {
       const u = ui[m.id];
       u.reply.className = "reply"; u.reply.textContent = "";
       const dots = el("span", "dots"); dots.append(el("i"), el("i"), el("i"));
       u.reply.appendChild(dots);
       u.tags.textContent = ""; u.num.textContent = "–"; u.word.textContent = ""; u.verdict.className = "verdict";
       try {
-        const text = await ask(m, prompt, tones[i]);
+        const text = await ask(m, prompt);
         const result = scoreText(text);
         renderReply(u, text, result);
         const s = state.stats[m.id] || (state.stats[m.id] = { sum: 0, n: 0 });
@@ -253,11 +227,11 @@
   function setMode(status) {
     live = !!(status && status.live);
     const pill = $("modePill");
-    pill.textContent = live ? "Live" : "Demo replies";
+    pill.textContent = live ? "Live" : "Offline";
     pill.classList.toggle("live", live);
     $("note").textContent = live
-      ? "Preview: every lane is answered by the same backend model for now while per-model routing is wired up, so these scores are not a real comparison of the named models yet."
-      : "Demo mode: no model is connected, so replies are sample text picked at random. Scores are not about the named models.";
+      ? "Every lane is currently answered by the same backend model while per-model routing is wired up, so these scores are not a real comparison of the named models yet."
+      : "";
   }
   syncToggles(); setMode(null); layout();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);

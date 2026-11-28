@@ -1,5 +1,5 @@
 // KLM server: static files + a thin /api/ask that lets Claude answer for every lane (for now).
-// Set ANTHROPIC_API_KEY to go live. Without it the page runs on built-in demo replies.
+// Needs ANTHROPIC_API_KEY. Without it the page shows "Offline" and every ask returns an error.
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -40,7 +40,7 @@ http.createServer(async (req, res) => {
   if (p === "/api/status") return json(res, 200, { live: LIVE });
 
   if (p === "/api/ask" && req.method === "POST") {
-    if (!LIVE) return json(res, 503, { error: "No model connected." });
+    if (!LIVE) return json(res, 503, { error: "No model connected yet." });
     const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket.remoteAddress;
     if (limited(ip)) return json(res, 429, { error: "Slow down. She's still writing the last review." });
     let body = "";
@@ -64,4 +64,4 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file)], "Cache-Control": "no-cache" });
     res.end(buf);
   });
-}).listen(PORT, () => console.log(`KLM on http://localhost:${PORT} (${LIVE ? "live: " + MODEL : "demo replies"})`));
+}).listen(PORT, () => console.log(`KLM on http://localhost:${PORT} (${LIVE ? "live: " + MODEL : "offline: no ANTHROPIC_API_KEY"})`));
