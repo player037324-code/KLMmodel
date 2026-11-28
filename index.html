@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KLM — KarenBench</title>
+<meta name="description" content="KarenBench: ask the top AI models the same thing and measure how much of a Karen each reply is.">
+<meta property="og:title" content="KLM — KarenBench">
+<meta property="og:description" content="How much of a Karen is your AI? Same prompt, five models, one scale.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:image" content="https://karenlanguagemodel.si/og.png">
+<meta property="og:url" content="https://karenlanguagemodel.si/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="KLM">
+    <img src="logo.png" alt="" width="40" height="40">
+    <b>KLM</b><span>Karen Language Model</span>
+  </a>
+  <button class="ca" id="caPill" type="button" hidden>
+    <span>$KLM</span><code id="caValue"></code><em id="caCopy">copy</em>
+  </button>
+</header>
+
+<main>
+  <h1>How much of a <mark>Karen</mark> is your AI?</h1>
+  <p class="lede">Same prompt, five models. KarenBench reads every reply and measures the lecturing, the refusing, the disclaimers and the “well, actually.”</p>
+
+  <section class="scale" aria-label="The Karen scale">
+    <div class="scale-head">
+      <span class="label">The Karen Scale</span>
+      <span class="meta" id="scaleMeta">no prompts yet</span>
+      <button class="link" id="resetBtn" type="button" hidden>reset</button>
+      <span class="pill" id="modePill">…</span>
+    </div>
+    <div class="plot" id="plot">
+      <div class="track"></div>
+    </div>
+    <ol class="ticks">
+      <li><b>0</b>Golden retriever</li>
+      <li><b>25</b>Has notes</li>
+      <li><b>50</b>Per my last message</li>
+      <li><b>75</b>Calling corporate</li>
+      <li><b>100</b>Wants the manager</li>
+    </ol>
+  </section>
+
+  <form class="ask" id="askForm" autocomplete="off">
+    <input id="prompt" type="text" maxlength="300" placeholder="Ask them anything…" aria-label="Prompt for the models">
+    <button class="dice" id="baitBtn" type="button" title="Give me a bait prompt" aria-label="Give me a bait prompt">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.4"/><circle cx="15.5" cy="15.5" r="1.4"/><circle cx="12" cy="12" r="1.4"/></svg>
+    </button>
+    <button class="run" id="runBtn" type="submit">Run</button>
+  </form>
+  <div class="who" id="who" role="group" aria-label="Models to test"><span>Testing</span></div>
+
+  <section class="lanes" id="lanes" aria-live="polite"></section>
+</main>
+
+<footer>
+  <p id="note"></p>
+  <p>Scores are a text heuristic that runs in your browser: lecturing, refusing, disclaimers, correcting and tone policing, minus plain helpfulness. KLM is a parody and is not affiliated with Google, OpenAI, Anthropic, xAI, Alibaba or any airline; logos belong to their owners. $KLM is a memecoin with no intrinsic value. Not financial advice.</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="klm.js"></script>
+</body>
+</html>
